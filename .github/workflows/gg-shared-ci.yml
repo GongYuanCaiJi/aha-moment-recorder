@@ -3,14 +3,17 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: ["agent/wayfinder-bootstrap"]
+    branches: [main]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: read # gitleaks in the shared CI lists the PR commits
+  checks: read # ci / ci waits for this repo's own Python checks (GG_PROJECT_CHECKS)
 jobs:
   ci:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     uses: GongYuanCaiJi/.github/.github/workflows/ci.yml@main
+    with:
+      tests: false # ci.yml runs the tests on Python 3.11–3.13
